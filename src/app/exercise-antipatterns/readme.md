@@ -9,7 +9,7 @@
 - **Best practice**: Calculate derived values directly in render or with `useMemo`
 - **Benefits**:
   - Eliminates synchronization bugs
-  - Reduces state complexity
+  - Reduces state complexity 
   - Automatically stays in sync with source data
 - Examples of derived state:
   - Filtered/sorted lists from original data + criteria

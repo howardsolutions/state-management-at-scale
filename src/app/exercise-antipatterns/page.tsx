@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useRef } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -23,16 +23,10 @@ function FilteredDestinations() {
     { id: 3, name: 'New York', country: 'USA', rating: 4.3 },
   ]);
   const [filterRating, setFilterRating] = useState(4.5);
-  const [filteredDestinations, setFilteredDestinations] = useState<
-    typeof destinations
-  >([]);
 
-  // This effect is unnecessary - we can derive filtered destinations
-  useEffect(() => {
-    setFilteredDestinations(
-      destinations.filter((dest) => dest.rating >= filterRating)
-    );
-  }, [destinations, filterRating]);
+  const filteredDestinations = destinations.filter(
+    (dest) => dest.rating >= filterRating
+  );
 
   return (
     <Card>
@@ -43,30 +37,30 @@ function FilteredDestinations() {
           derived from the destinations list and filter criteria
         </CardDescription>
       </CardHeader>
-      <CardContent className="space-y-4">
+      <CardContent className='space-y-4'>
         <div>
-          <Label htmlFor="rating-filter">
+          <Label htmlFor='rating-filter'>
             Destinations with Rating ≥ {filterRating}
           </Label>
           <Input
-            id="rating-filter"
-            type="range"
-            min="0"
-            max="5"
-            step="0.1"
+            id='rating-filter'
+            type='range'
+            min='0'
+            max='5'
+            step='0.1'
             value={filterRating}
             onChange={(e) => setFilterRating(Number(e.target.value))}
-            className="mt-2"
+            className='mt-2'
           />
         </div>
-        <div className="space-y-2">
+        <div className='space-y-2'>
           {filteredDestinations.map((dest) => (
             <div
               key={dest.id}
-              className="flex items-center justify-between p-3 border rounded-lg"
+              className='flex items-center justify-between p-3 border rounded-lg'
             >
-              <span className="font-medium">{dest.name}</span>
-              <Badge variant="secondary">{dest.rating} stars</Badge>
+              <span className='font-medium'>{dest.name}</span>
+              <Badge variant='secondary'>{dest.rating} stars</Badge>
             </div>
           ))}
         </div>
@@ -83,12 +77,8 @@ function TripSummary() {
     { id: 2, name: 'Hotel', cost: 300 },
     { id: 3, name: 'Activities', cost: 200 },
   ]);
-  const [totalCost, setTotalCost] = useState(0);
 
-  // This effect is unnecessary - we can derive total cost
-  useEffect(() => {
-    setTotalCost(tripItems.reduce((sum, item) => sum + item.cost, 0));
-  }, [tripItems]);
+  const totalCost = tripItems.reduce((sum, item) => sum + item.cost, 0);
 
   return (
     <Card>
@@ -99,22 +89,22 @@ function TripSummary() {
           trip items
         </CardDescription>
       </CardHeader>
-      <CardContent className="space-y-4">
-        <div className="space-y-2">
+      <CardContent className='space-y-4'>
+        <div className='space-y-2'>
           {tripItems.map((item) => (
             <div
               key={item.id}
-              className="flex items-center justify-between p-2 border rounded"
+              className='flex items-center justify-between p-2 border rounded'
             >
               <span>{item.name}</span>
-              <Badge variant="outline">${item.cost}</Badge>
+              <Badge variant='outline'>${item.cost}</Badge>
             </div>
           ))}
         </div>
         <Separator />
-        <div className="flex items-center justify-between text-lg font-semibold">
+        <div className='flex items-center justify-between text-lg font-semibold'>
           <span>Total Cost:</span>
-          <Badge className="text-base">${totalCost}</Badge>
+          <Badge className='text-base'>${totalCost}</Badge>
         </div>
       </CardContent>
     </Card>
@@ -125,17 +115,13 @@ function TripSummary() {
 // Problem: Storing available dates in state when they can be derived from booked dates
 function AvailableDates() {
   const [bookedDates] = useState(['2024-06-01', '2024-06-02', '2024-06-03']);
-  const [availableDates, setAvailableDates] = useState<string[]>([]);
 
-  // This effect is unnecessary - we can derive available dates
-  useEffect(() => {
-    const allDates = Array.from({ length: 30 }, (_, i) => {
-      const date = new Date('2024-06-01');
-      date.setDate(date.getDate() + i);
-      return date.toISOString().split('T')[0];
-    });
-    setAvailableDates(allDates.filter((date) => !bookedDates.includes(date)));
-  }, [bookedDates]);
+  const allDates = Array.from({ length: 30 }, (_, i) => {
+    const date = new Date('2024-06-01');
+    date.setDate(date.getDate() + i);
+    return date.toISOString().split('T')[0];
+  });
+  const availableDates = allDates.filter((date) => !bookedDates.includes(date));
 
   return (
     <Card>
@@ -147,18 +133,18 @@ function AvailableDates() {
         </CardDescription>
       </CardHeader>
       <CardContent>
-        <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 gap-2 max-h-48 overflow-y-auto">
+        <div className='grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 gap-2 max-h-48 overflow-y-auto'>
           {availableDates.slice(0, 15).map((date) => (
             <Badge
               key={date}
-              variant="outline"
-              className="text-xs justify-center py-1"
+              variant='outline'
+              className='text-xs justify-center py-1'
             >
               {date.split('-')[2]}
             </Badge>
           ))}
           {availableDates.length > 15 && (
-            <Badge variant="secondary" className="text-xs justify-center py-1">
+            <Badge variant='secondary' className='text-xs justify-center py-1'>
               +{availableDates.length - 15} more
             </Badge>
           )}
@@ -177,20 +163,19 @@ function TripStatus() {
     isPaid: true,
     isConfirmed: true,
   });
-  const [status, setStatus] = useState('');
 
-  // This effect is unnecessary - we can derive status
-  useEffect(() => {
+  function getStatus() {
     const today = new Date();
     const start = new Date(trip.startDate);
     const end = new Date(trip.endDate);
+    if (!trip.isPaid) return 'Payment Pending';
+    if (!trip.isConfirmed) return 'Awaiting Confirmation';
+    if (today < start) return 'Upcoming';
+    if (today >= start && today <= end) return 'In Progress';
+    return 'Completed';
+  }
 
-    if (!trip.isPaid) setStatus('Payment Pending');
-    else if (!trip.isConfirmed) setStatus('Awaiting Confirmation');
-    else if (today < start) setStatus('Upcoming');
-    else if (today >= start && today <= end) setStatus('In Progress');
-    else setStatus('Completed');
-  }, [trip]);
+  const status = getStatus();
 
   const getStatusVariant = (status: string) => {
     switch (status) {
@@ -218,9 +203,9 @@ function TripStatus() {
         </CardDescription>
       </CardHeader>
       <CardContent>
-        <div className="flex items-center justify-between">
-          <span className="text-sm text-muted-foreground">Current Status:</span>
-          <Badge variant={getStatusVariant(status)} className="text-sm">
+        <div className='flex items-center justify-between'>
+          <span className='text-sm text-muted-foreground'>Current Status:</span>
+          <Badge variant={getStatusVariant(status)} className='text-sm'>
             {status}
           </Badge>
         </div>
@@ -238,16 +223,11 @@ function SearchResults() {
     { id: 3, name: 'City Hotel', price: 180, rating: 4.7 },
   ]);
   const [sortBy, setSortBy] = useState('price');
-  const [sortedResults, setSortedResults] = useState<typeof searchResults>([]);
 
-  // This effect is unnecessary - we can derive sorted results
-  useEffect(() => {
-    const sorted = [...searchResults].sort((a, b) => {
-      if (sortBy === 'price') return a.price - b.price;
-      return b.rating - a.rating;
-    });
-    setSortedResults(sorted);
-  }, [searchResults, sortBy]);
+  const sortedResults = [...searchResults].sort((a, b) => {
+    if (sortBy === 'price') return a.price - b.price;
+    return b.rating - a.rating;
+  });
 
   return (
     <Card>
@@ -258,32 +238,32 @@ function SearchResults() {
           from search results and sort criteria
         </CardDescription>
       </CardHeader>
-      <CardContent className="space-y-4">
+      <CardContent className='space-y-4'>
         <div>
-          <Label htmlFor="sort-select">Sort by:</Label>
+          <Label htmlFor='sort-select'>Sort by:</Label>
           <select
-            id="sort-select"
+            id='sort-select'
             value={sortBy}
             onChange={(e) => setSortBy(e.target.value)}
-            className="w-full mt-1 p-2 border border-input bg-background rounded-md text-sm"
+            className='w-full mt-1 p-2 border border-input bg-background rounded-md text-sm'
           >
-            <option value="price">Sort by Price</option>
-            <option value="rating">Sort by Rating</option>
+            <option value='price'>Sort by Price</option>
+            <option value='rating'>Sort by Rating</option>
           </select>
         </div>
-        <div className="space-y-2">
+        <div className='space-y-2'>
           {sortedResults.map((result) => (
             <div
               key={result.id}
-              className="flex items-center justify-between p-3 border rounded-lg hover:bg-accent"
+              className='flex items-center justify-between p-3 border rounded-lg hover:bg-accent'
             >
               <div>
-                <span className="font-medium">{result.name}</span>
-                <div className="flex items-center gap-2 mt-1">
-                  <Badge variant="outline" className="text-xs">
+                <span className='font-medium'>{result.name}</span>
+                <div className='flex items-center gap-2 mt-1'>
+                  <Badge variant='outline' className='text-xs'>
                     ${result.price}
                   </Badge>
-                  <Badge variant="secondary" className="text-xs">
+                  <Badge variant='secondary' className='text-xs'>
                     {result.rating} stars
                   </Badge>
                 </div>
@@ -300,7 +280,7 @@ function SearchResults() {
 // Problem: Using useState for timer ID when useRef should be used (doesn't need re-renders)
 function BookingTimer() {
   const [timeLeft, setTimeLeft] = useState(300); // 5 minutes
-  const [timerId, setTimerId] = useState<NodeJS.Timeout | null>(null); // ❌ Should use useRef
+  const timerId = useRef<NodeJS.Timeout | null>(null); // ❌ Should use useRef
 
   const startTimer = () => {
     if (timerId) clearInterval(timerId);
@@ -309,20 +289,20 @@ function BookingTimer() {
       setTimeLeft((prev) => {
         if (prev <= 1) {
           clearInterval(id);
-          setTimerId(null); // ❌ Unnecessary re-render
+          timerId.current = null;
           return 0;
         }
         return prev - 1;
       });
     }, 1000);
 
-    setTimerId(id); // ❌ Unnecessary re-render
+    timerId.current = id;
   };
 
   const stopTimer = () => {
     if (timerId) {
       clearInterval(timerId);
-      setTimerId(null); // ❌ Unnecessary re-render
+      timerId.current = null; // ❌ Unnecessary re-render
     }
   };
 
@@ -344,23 +324,23 @@ function BookingTimer() {
           (doesn&apos;t need re-renders)
         </CardDescription>
       </CardHeader>
-      <CardContent className="space-y-4">
-        <div className="text-center">
-          <div className="text-3xl font-mono font-bold">
+      <CardContent className='space-y-4'>
+        <div className='text-center'>
+          <div className='text-3xl font-mono font-bold'>
             {minutes}:{seconds.toString().padStart(2, '0')}
           </div>
           <Badge
             variant={timeLeft > 60 ? 'secondary' : 'destructive'}
-            className="mt-2"
+            className='mt-2'
           >
             Time remaining
           </Badge>
         </div>
-        <div className="flex gap-2">
-          <Button onClick={startTimer} className="flex-1">
+        <div className='flex gap-2'>
+          <Button onClick={startTimer} className='flex-1'>
             Start Timer
           </Button>
-          <Button onClick={stopTimer} variant="outline" className="flex-1">
+          <Button onClick={stopTimer} variant='outline' className='flex-1'>
             Stop Timer
           </Button>
         </div>
@@ -378,14 +358,14 @@ function HotelGallery() {
     'hotel-pool.jpg',
     'hotel-restaurant.jpg',
   ]);
-  const [lastScrollPosition, setLastScrollPosition] = useState(0); // ❌ Should use useRef
+  const lastScrollPosition = useRef<number>(0); // ❌ Should use useRef
 
   useEffect(() => {
     const handleScroll = () => {
       const currentPosition = window.scrollY;
 
       // We only need this for internal logic, not for rendering
-      setLastScrollPosition(currentPosition); // ❌ Causes unnecessary re-render
+      lastScrollPosition.current = currentPosition; // ❌ Causes unnecessary re-render
 
       // Some scroll-based logic here...
       if (currentPosition > lastScrollPosition) {
@@ -397,7 +377,7 @@ function HotelGallery() {
 
     window.addEventListener('scroll', handleScroll);
     return () => window.removeEventListener('scroll', handleScroll);
-  }, [lastScrollPosition]); // ❌ Effect re-runs on every scroll
+  }, []);
 
   return (
     <Card>
@@ -409,17 +389,17 @@ function HotelGallery() {
         </CardDescription>
       </CardHeader>
       <CardContent>
-        <div className="space-y-4 max-h-64 overflow-y-auto">
+        <div className='space-y-4 max-h-64 overflow-y-auto'>
           {images.map((image, index) => (
             <div
               key={index}
-              className="h-32 bg-gradient-to-r from-blue-100 to-blue-200 rounded-lg flex items-center justify-center border"
+              className='h-32 bg-gradient-to-r from-blue-100 to-blue-200 rounded-lg flex items-center justify-center border'
             >
-              <span className="text-sm text-muted-foreground">{image}</span>
+              <span className='text-sm text-muted-foreground'>{image}</span>
             </div>
           ))}
         </div>
-        <div className="mt-4 text-xs text-muted-foreground">
+        <div className='mt-4 text-xs text-muted-foreground'>
           Debug: Last scroll position: {lastScrollPosition}px
         </div>
       </CardContent>
@@ -434,15 +414,16 @@ function FlightSearch() {
   const [searchResults, setSearchResults] = useState<
     Array<{ id: number; flight: string; price: number }>
   >([]);
-  const [searchCount, setSearchCount] = useState(0); // ❌ Should use useRef
-  const [lastSearchTime, setLastSearchTime] = useState<number | null>(null); // ❌ Should use useRef
+  const searchCount = useRef<number | null>(0); // ❌ Should use useRef
+  const lastSearchTime = useRef<number | null>(null); // ❌ Should use useRef
 
   const handleSearch = async () => {
     const now = Date.now();
 
     // Track search analytics (doesn't affect UI)
-    setSearchCount((prev) => prev + 1); // ❌ Unnecessary re-render
-    setLastSearchTime(now); // ❌ Unnecessary re-render
+
+    searchCount.current = searchCount.current + 1; // ❌ Unnecessary re-render
+    lastSearchTime.current = now; // ❌ Unnecessary re-render
 
     // Simulate API call
     setTimeout(() => {
@@ -467,33 +448,33 @@ function FlightSearch() {
           used (analytics only)
         </CardDescription>
       </CardHeader>
-      <CardContent className="space-y-4">
-        <div className="flex gap-2">
+      <CardContent className='space-y-4'>
+        <div className='flex gap-2'>
           <Input
-            type="text"
+            type='text'
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Search flights..."
-            className="flex-1"
+            placeholder='Search flights...'
+            className='flex-1'
           />
           <Button onClick={handleSearch}>Search</Button>
         </div>
 
         {searchResults.length > 0 && (
-          <div className="space-y-2">
+          <div className='space-y-2'>
             {searchResults.map((result) => (
               <div
                 key={result.id}
-                className="flex items-center justify-between p-3 border rounded-lg"
+                className='flex items-center justify-between p-3 border rounded-lg'
               >
-                <span className="font-medium">{result.flight}</span>
-                <Badge variant="outline">${result.price}</Badge>
+                <span className='font-medium'>{result.flight}</span>
+                <Badge variant='outline'>${result.price}</Badge>
               </div>
             ))}
           </div>
         )}
 
-        <div className="text-xs text-muted-foreground border-t pt-2">
+        <div className='text-xs text-muted-foreground border-t pt-2'>
           Debug: Search count: {searchCount}, Last search: {lastSearchTime}
         </div>
       </CardContent>
@@ -527,13 +508,15 @@ function HotelSelection() {
       amenities: ['WiFi', 'Pool', 'Beach Access'],
     },
   ]);
-  const [selectedHotel, setSelectedHotel] = useState<(typeof hotels)[0] | null>(
-    null
-  ); // ❌ Storing entire object
+  const [selectedHotelId, setSelectedHotelId] = useState<string | null>(null);
 
-  const handleHotelSelect = (hotel: (typeof hotels)[0]) => {
-    setSelectedHotel(hotel); // ❌ Storing the entire hotel object instead of just the ID!
+  const handleHotelSelect = (hotelId: string) => {
+    setSelectedHotelId(hotelId);
   };
+
+  const selectedHotel = hotels.find(
+    (h: (typeof hotels)[0]) => h.id === selectedHotelId
+  );
 
   return (
     <Card>
@@ -544,8 +527,8 @@ function HotelSelection() {
           hotel ID
         </CardDescription>
       </CardHeader>
-      <CardContent className="space-y-4">
-        <div className="space-y-2">
+      <CardContent className='space-y-4'>
+        <div className='space-y-2'>
           {hotels.map((hotel) => (
             <div
               key={hotel.id}
@@ -554,25 +537,25 @@ function HotelSelection() {
                   ? 'border-primary bg-primary/5'
                   : 'hover:bg-accent'
               }`}
-              onClick={() => handleHotelSelect(hotel)}
+              onClick={() => handleHotelSelect(hotel.id)}
             >
-              <div className="flex items-center justify-between">
+              <div className='flex items-center justify-between'>
                 <div>
-                  <span className="font-medium">{hotel.name}</span>
-                  <div className="text-sm text-muted-foreground">
+                  <span className='font-medium'>{hotel.name}</span>
+                  <div className='text-sm text-muted-foreground'>
                     {hotel.city}
                   </div>
                 </div>
-                <Badge variant="outline">${hotel.price}/night</Badge>
+                <Badge variant='outline'>${hotel.price}/night</Badge>
               </div>
             </div>
           ))}
         </div>
 
         {selectedHotel && (
-          <div className="border-t pt-4">
-            <h4 className="font-semibold mb-2">Selected Hotel Details</h4>
-            <div className="space-y-2">
+          <div className='border-t pt-4'>
+            <h4 className='font-semibold mb-2'>Selected Hotel Details</h4>
+            <div className='space-y-2'>
               <p>
                 <strong>Name:</strong> {selectedHotel.name}
               </p>
@@ -582,16 +565,16 @@ function HotelSelection() {
               <p>
                 <strong>Price:</strong> ${selectedHotel.price}/night
               </p>
-              <div className="flex gap-1 flex-wrap">
+              <div className='flex gap-1 flex-wrap'>
                 {selectedHotel.amenities.map((amenity) => (
-                  <Badge key={amenity} variant="secondary" className="text-xs">
+                  <Badge key={amenity} variant='secondary' className='text-xs'>
                     {amenity}
                   </Badge>
                 ))}
               </div>
             </div>
-            <div className="mt-3">
-              <Badge variant="destructive" className="text-xs">
+            <div className='mt-3'>
+              <Badge variant='destructive' className='text-xs'>
                 Storing entire object with {Object.keys(selectedHotel).length}{' '}
                 properties
               </Badge>
@@ -617,19 +600,19 @@ function TravelPreferences() {
     },
   });
 
-  // ❌ Storing duplicate user data that's already available
-  const [userName, setUserName] = useState('');
-  const [userEmail, setUserEmail] = useState('');
-  const [userBudget, setUserBudget] = useState('');
-  const [userTravelStyle, setUserTravelStyle] = useState('');
+  // // ❌ Storing duplicate user data that's already available
+  // const [userName, setUserName] = useState('');
+  // const [userEmail, setUserEmail] = useState('');
+  // const [userBudget, setUserBudget] = useState('');
+  // const [userTravelStyle, setUserTravelStyle] = useState('');
 
-  // ❌ These effects are unnecessary - we already have this data!
-  useEffect(() => {
-    setUserName(userProfile.name); // ❌ Redundant state
-    setUserEmail(userProfile.email); // ❌ Redundant state
-    setUserBudget(userProfile.preferences.budget); // ❌ Redundant state
-    setUserTravelStyle(userProfile.preferences.travelStyle); // ❌ Redundant state
-  }, [userProfile]);
+  // // ❌ These effects are unnecessary - we already have this data!
+  // useEffect(() => {
+  //   setUserName(userProfile.name); // ❌ Redundant state
+  //   setUserEmail(userProfile.email); // ❌ Redundant state
+  //   setUserBudget(userProfile.preferences.budget); // ❌ Redundant state
+  //   setUserTravelStyle(userProfile.preferences.travelStyle); // ❌ Redundant state
+  // }, [userProfile]);
 
   return (
     <Card>
@@ -640,13 +623,13 @@ function TravelPreferences() {
           already available from props/context
         </CardDescription>
       </CardHeader>
-      <CardContent className="space-y-4">
-        <div className="grid grid-cols-2 gap-4">
+      <CardContent className='space-y-4'>
+        <div className='grid grid-cols-2 gap-4'>
           <div>
-            <Label className="text-sm font-medium">
+            <Label className='text-sm font-medium'>
               Profile Data (Original)
             </Label>
-            <div className="mt-1 space-y-1 text-sm">
+            <div className='mt-1 space-y-1 text-sm'>
               <p>
                 <strong>Name:</strong> {userProfile.name}
               </p>
@@ -663,31 +646,30 @@ function TravelPreferences() {
           </div>
 
           <div>
-            <Label className="text-sm font-medium">
+            <Label className='text-sm font-medium'>
               Redundant State (Copy)
             </Label>
-            <div className="mt-1 space-y-1 text-sm">
+            <div className='mt-1 space-y-1 text-sm'>
               <p>
-                <strong>Name:</strong> {userName}
+                <strong>Name:</strong> {userProfile.name}
               </p>
               <p>
-                <strong>Email:</strong> {userEmail}
+                <strong>Email:</strong> {userProfile.email}
               </p>
               <p>
-                <strong>Budget:</strong> {userBudget}
+                <strong>Budget:</strong> {userProfile.preferences.budget}
               </p>
               <p>
-                <strong>Style:</strong> {userTravelStyle}
-              </p>
+                <strong>Style:</strong> {userProfile.preferences.travelStyle}
             </div>
           </div>
         </div>
 
-        <div className="flex gap-2 flex-wrap">
-          <Badge variant="destructive" className="text-xs">
+        <div className='flex gap-2 flex-wrap'>
+          <Badge variant='destructive' className='text-xs'>
             4 unnecessary state variables
           </Badge>
-          <Badge variant="destructive" className="text-xs">
+          <Badge variant='destructive' className='text-xs'>
             4 unnecessary useEffect calls
           </Badge>
         </div>
@@ -752,11 +734,11 @@ function BookingSummary() {
           (can be derived)
         </CardDescription>
       </CardHeader>
-      <CardContent className="space-y-4">
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <CardContent className='space-y-4'>
+        <div className='grid grid-cols-1 md:grid-cols-2 gap-4'>
           <div>
-            <h4 className="font-semibold mb-2">Raw Data</h4>
-            <div className="text-sm space-y-1">
+            <h4 className='font-semibold mb-2'>Raw Data</h4>
+            <div className='text-sm space-y-1'>
               <p>Departure: {bookingData.departureDate}</p>
               <p>Return: {bookingData.returnDate}</p>
               <p>Passengers: {bookingData.passengers}</p>
@@ -766,8 +748,8 @@ function BookingSummary() {
           </div>
 
           <div>
-            <h4 className="font-semibold mb-2">Redundant Formatted Data</h4>
-            <div className="text-sm space-y-1">
+            <h4 className='font-semibold mb-2'>Redundant Formatted Data</h4>
+            <div className='text-sm space-y-1'>
               <p>Departure: {formattedDepartureDate}</p>
               <p>Return: {formattedReturnDate}</p>
               <p>Duration: {tripDuration}</p>
@@ -779,18 +761,18 @@ function BookingSummary() {
 
         <Separator />
 
-        <div className="flex items-center justify-between">
-          <span className="font-semibold">
+        <div className='flex items-center justify-between'>
+          <span className='font-semibold'>
             Grand Total (from redundant state):
           </span>
-          <Badge className="text-base">${grandTotal}</Badge>
+          <Badge className='text-base'>${grandTotal}</Badge>
         </div>
 
-        <div className="flex gap-2 flex-wrap">
-          <Badge variant="destructive" className="text-xs">
+        <div className='flex gap-2 flex-wrap'>
+          <Badge variant='destructive' className='text-xs'>
             6 unnecessary state variables
           </Badge>
-          <Badge variant="destructive" className="text-xs">
+          <Badge variant='destructive' className='text-xs'>
             Complex useEffect with multiple calculations
           </Badge>
         </div>
@@ -801,79 +783,79 @@ function BookingSummary() {
 
 export default function Exercise0() {
   return (
-    <div className="container mx-auto p-6 max-w-6xl">
-      <div className="mb-8">
-        <h1 className="text-3xl font-bold mb-2">
+    <div className='container mx-auto p-6 max-w-6xl'>
+      <div className='mb-8'>
+        <h1 className='text-3xl font-bold mb-2'>
           Exercise 0: State Management Anti-patterns
         </h1>
-        <p className="text-muted-foreground">
+        <p className='text-muted-foreground'>
           Learn to identify and fix common React state management mistakes in
           travel booking applications.
         </p>
       </div>
 
-      <div className="space-y-8">
+      <div className='space-y-8'>
         <div>
-          <h2 className="text-2xl font-semibold mb-4 flex items-center gap-2">
+          <h2 className='text-2xl font-semibold mb-4 flex items-center gap-2'>
             Part 1: Unnecessary State (Derived State)
-            <Badge variant="destructive">Anti-pattern</Badge>
+            <Badge variant='destructive'>Anti-pattern</Badge>
           </h2>
-          <p className="text-muted-foreground mb-6">
+          <p className='text-muted-foreground mb-6'>
             Each component below uses useState when the state could be derived
             instead. Try to refactor them to remove unnecessary state.
           </p>
 
-          <div className="grid gap-6 md:grid-cols-2">
+          <div className='grid gap-6 md:grid-cols-2'>
             <FilteredDestinations />
             <TripSummary />
             <AvailableDates />
             <TripStatus />
-            <div className="md:col-span-2">
+            <div className='md:col-span-2'>
               <SearchResults />
             </div>
           </div>
         </div>
 
-        <Separator className="my-8" />
+        <Separator className='my-8' />
 
         <div>
-          <h2 className="text-2xl font-semibold mb-4 flex items-center gap-2">
+          <h2 className='text-2xl font-semibold mb-4 flex items-center gap-2'>
             Part 2: useState vs useRef
-            <Badge variant="destructive">Anti-pattern</Badge>
+            <Badge variant='destructive'>Anti-pattern</Badge>
           </h2>
-          <p className="text-muted-foreground mb-6">
+          <p className='text-muted-foreground mb-6'>
             The components below use useState when useRef would be more
             appropriate. useRef should be used when you need to store mutable
             values that don&apos;t require re-renders when they change.
           </p>
 
-          <div className="grid gap-6 md:grid-cols-2">
+          <div className='grid gap-6 md:grid-cols-2'>
             <BookingTimer />
             <HotelGallery />
-            <div className="md:col-span-2">
+            <div className='md:col-span-2'>
               <FlightSearch />
             </div>
           </div>
         </div>
 
-        <Separator className="my-8" />
+        <Separator className='my-8' />
 
         <div>
-          <h2 className="text-2xl font-semibold mb-4 flex items-center gap-2">
+          <h2 className='text-2xl font-semibold mb-4 flex items-center gap-2'>
             Part 3: Redundant State
-            <Badge variant="destructive">Anti-pattern</Badge>
+            <Badge variant='destructive'>Anti-pattern</Badge>
           </h2>
-          <p className="text-muted-foreground mb-6">
+          <p className='text-muted-foreground mb-6'>
             These components store redundant data - either entire objects when
             only IDs are needed, or duplicate data that&apos;s already available
             elsewhere. This leads to synchronization issues and unnecessary
             complexity.
           </p>
 
-          <div className="grid gap-6 md:grid-cols-2">
+          <div className='grid gap-6 md:grid-cols-2'>
             <HotelSelection />
             <TravelPreferences />
-            <div className="md:col-span-2">
+            <div className='md:col-span-2'>
               <BookingSummary />
             </div>
           </div>
